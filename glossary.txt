@@ -1,0 +1,49 @@
+# 專有名詞表（UTF-8）。可自行增刪，下次配音即生效。
+#
+# 寫法：
+#   一行一個詞                 → 聽寫時提示 Whisper，改寫後保持呢個寫法
+#   錯字|錯字 => 正確寫法      → 自動更正語音辨識錯字（簡繁體都會配對）
+#   English phrase => 中文詞   → 英文原文先換成指定譯名再改寫
+#
+# 「#」之後係註解。
+
+教誨
+五蘊
+阿賴耶識
+緣起性空
+般若
+菩提
+涅槃
+因緣
+六根
+六塵
+末那識
+心經
+金剛經
+法華經
+華嚴經
+釋迦牟尼佛
+佛陀
+唯識
+現行
+和合
+色、受、想、行、識
+
+五運|五韻|午蘊 => 五蘊
+阿賴耶是|阿來耶識|阿賴也識|阿賴耶式|阿來也是 => 阿賴耶識
+緣起姓空|元起性空|緣起性控|緣氣性空 => 緣起性空
+教悔 => 教誨
+般弱|搬若 => 般若
+涅盤 => 涅槃
+維實學|唯實學|維識學 => 唯識學
+因緣合合|因緣核合 => 因緣和合
+生起現形 => 生起現行
+
+five aggregates|five skandhas => 五蘊
+alaya-vijnana|alayavijnana|store consciousness|storehouse consciousness => 阿賴耶識
+dependent origination|dependent arising => 緣起
+emptiness of inherent existence => 緣起性空
+Heart Sutra => 心經
+Diamond Sutra => 金剛經
+Lotus Sutra => 法華經
+Shakyamuni Buddha => 釋迦牟尼佛

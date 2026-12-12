@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>粵語配音</title>
+<style>
+  :root {
+    --bg: #f4f1ea; --card: #fffdf8; --ink: #1f2328; --muted: #6b6f76; --line: #e3ddd0;
+    --accent: #b5462f; --accent-dark: #8f3422; --ok: #2f7d4f; --err: #b3261e; --run: #c27c0e;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.6 "PingFang HK", "Microsoft JhengHei", "Noto Sans HK", "Noto Sans CJK TC", system-ui, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 28px 20px 60px; }
+  header h1 { margin: 0; font-size: 26px; letter-spacing: 1px; }
+  header p { margin: 4px 0 20px; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 22px; box-shadow: 0 1px 2px rgba(0,0,0,.03); margin-bottom: 18px; }
+  h2 { font-size: 16px; margin: 0 0 12px; }
+  label.field { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
+  .tabs { display: inline-flex; background: #efe9dc; border-radius: 10px; padding: 3px; margin-bottom: 14px; }
+  .tabs button { border: 0; background: transparent; padding: 7px 16px; border-radius: 8px; font: inherit;
+    cursor: pointer; color: var(--muted); }
+  .tabs button.active { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  #drop { border: 2px dashed #cfc5b0; border-radius: 12px; padding: 28px; text-align: center; cursor: pointer;
+    transition: .15s; background: #fbf8f1; }
+  #drop.over { border-color: var(--accent); background: #fbefe9; }
+  #drop .big { font-size: 16px; font-weight: 600; }
+  #drop .small { color: var(--muted); font-size: 13px; }
+  #fileInfo { margin-top: 10px; font-size: 14px; }
+  textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 12px; font: inherit;
+    resize: vertical; background: #fff; }
+  #textInput { min-height: 180px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 18px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr 1fr; } }
+  select, input[type=text] { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 9px;
+    font: inherit; background: #fff; }
+  .hint { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+  .actions { margin-top: 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  button.primary { background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: 12px 30px;
+    font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; letter-spacing: 2px; }
+  button.primary:hover { background: var(--accent-dark); }
+  button.primary:disabled { background: #c9b9ae; cursor: not-allowed; }
+  button.ghost { background: #fff; border: 1px solid var(--line); border-radius: 9px; padding: 7px 14px;
+    font: inherit; cursor: pointer; }
+  button.ghost:hover { border-color: #bdb29c; }
+  .msg { font-size: 14px; color: var(--err); }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+  .step { border: 1px solid var(--line); border-radius: 10px; padding: 10px; text-align: center; background: #fff;
+    color: var(--muted); font-weight: 600; position: relative; }
+  .step .st { display: block; font-size: 12px; font-weight: 400; }
+  .step.running { border-color: var(--run); color: var(--run); background: #fff8ea; }
+  .step.done { border-color: #b9dcc6; color: var(--ok); background: #f1faf4; }
+  .step.error { border-color: #f0b8b3; color: var(--err); background: #fdf1f0; }
+  .step.skipped { opacity: .5; }
+  .bar { height: 12px; background: #eee7da; border-radius: 99px; overflow: hidden; }
+  .bar > div { height: 100%; width: 0; background: linear-gradient(90deg, #d0643f, var(--accent)); transition: width .4s;
+    position: relative; }
+  .bar.active > div::after { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent); animation: shine 1.4s infinite; }
+  @keyframes shine { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+  .status-line { display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; font-size: 14px; }
+  .spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--run); border-right-color: transparent;
+    border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -1px; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  details { margin-top: 10px; font-size: 13px; color: var(--muted); }
+  details pre { white-space: pre-wrap; background: #f7f3ea; border-radius: 8px; padding: 10px; max-height: 200px;
+    overflow: auto; margin: 6px 0 0; }
+  .error-box { background: #fdf1f0; border: 1px solid #f0b8b3; color: var(--err); border-radius: 10px; padding: 12px 14px;
+    margin-top: 12px; }
+  .error-box .row { display: flex; gap: 10px; align-items: center; margin-top: 8px; flex-wrap: wrap; color: var(--ink); }
+  .result { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  audio { flex: 1; min-width: 280px; }
+  a.download { background: var(--ok); color: #fff; text-decoration: none; padding: 10px 20px; border-radius: 10px;
+    font-weight: 700; }
+  .meta { color: var(--muted); font-size: 13px; margin-top: 8px; word-break: break-all; }
+  .texts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .texts { grid-template-columns: 1fr; } .steps { grid-template-columns: 1fr 1fr; } }
+  .texts .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .texts textarea { min-height: 260px; font-size: 15px; line-height: 1.75; }
+  #sourceText { background: #faf8f3; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>粵語配音</h1>
+    <p>將普通話或英文（語音或文字）轉成口語粵語配音 MP3。全部喺本機處理，唔使註冊。</p>
+  </header>
+
+  <section class="card" id="inputCard">
+    <div class="tabs" role="tablist">
+      <button id="tabAudio" class="active" type="button">上載音訊</button>
+      <button id="tabText" type="button">貼上文字</button>
+    </div>
+
+    <div id="audioPane">
+      <div id="drop" tabindex="0">
+        <div class="big">將音訊檔拖放到呢度，或者撳一下揀檔案</div>
+        <div class="small">支援 MP3、WAV、M4A</div>
+        <input type="file" id="fileInput" accept=".mp3,.wav,.m4a,audio/mpeg,audio/wav,audio/x-m4a,audio/mp4" hidden>
+      </div>
+      <div id="fileInfo"></div>
+    </div>
+
+    <div id="textPane" class="hidden">
+      <label class="field" for="textInput">原文文字</label>
+      <textarea id="textInput" placeholder="喺度貼上普通話或英文內容。段落之間留一行空行，配音時會停耐少少。"></textarea>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label class="field" for="language">原文語言</label>
+        <select id="language"></select>
+        <div class="hint" id="langHint">語音可以自動判斷</div>
+      </div>
+      <div>
+        <label class="field" for="tone">語氣</label>
+        <select id="tone"></select>
+        <div class="hint" id="toneHint"></div>
+      </div>
+      <div>
+        <label class="field" for="voice">聲線</label>
+        <select id="voice"></select>
+      </div>
+      <div>
+        <label class="field" for="filename">輸出檔名</label>
+        <input type="text" id="filename" value="粵語配音.mp3">
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="startBtn" type="button">開始配音</button>
+      <span class="msg" id="formMsg"></span>
+    </div>
+  </section>
+
+  <section class="card hidden" id="progressCard">
+    <h2>進度</h2>
+    <div class="steps" id="steps"></div>
+    <div class="bar" id="bar"><div></div></div>
+    <div class="status-line">
+      <span id="detail"></span>
+      <span id="pct"></span>
+    </div>
+    <div class="error-box hidden" id="errorBox">
+      <div id="errorText"></div>
+      <div class="row">
+        <button class="ghost" id="retryBtn" type="button">再試（保留已完成嘅部分）</button>
+        <span class="hint" id="keptInfo"></span>
+      </div>
+    </div>
+    <details>
+      <summary>處理記錄</summary>
+      <pre id="logs"></pre>
+    </details>
+  </section>
+
+  <section class="card hidden" id="resultCard">
+    <h2>成品</h2>
+    <div class="result">
+      <audio id="player" controls preload="auto"></audio>
+      <a class="download" id="downloadLink" href="#">下載 MP3</a>
+    </div>
+    <div class="meta" id="resultMeta"></div>
+    <div class="actions" style="margin-top:12px">
+      <button class="ghost" id="resynthBtn" type="button">用上面嘅語氣／聲線／檔名重新合成</button>
+      <span class="hint">已改寫嘅粵語稿會沿用，只係重新配音。</span>
+    </div>
+  </section>
+
+  <section class="card hidden" id="textsCard">
+    <div class="texts">
+      <div>
+        <div class="head"><h2 style="margin:0">原文稿</h2><button class="ghost" data-copy="sourceText" type="button">複製</button></div>
+        <textarea id="sourceText" readonly></textarea>
+      </div>
+      <div>
+        <div class="head"><h2 style="margin:0">粵語稿</h2><button class="ghost" data-copy="cantoText" type="button">複製</button></div>
+        <textarea id="cantoText" placeholder="改寫完成後會喺度顯示"></textarea>
+        <div class="actions" style="margin-top:8px">
+          <button class="ghost" id="editResynthBtn" type="button" disabled>用修改後嘅粵語稿重新合成</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let mode = "audio", upload = null, uploading = false, jobId = null, pollTimer = null, lastResultVersion = null;
+let cantoDirty = false, opts = null;
+
+async function api(path, options = {}) {
+  const res = await fetch(path, options);
+  let data = {};
+  try { data = await res.json(); } catch (e) { throw new Error(`伺服器回應錯誤（${res.status}）`); }
+  if (!res.ok) throw new Error(data.error || `請求失敗（${res.status}）`);
+  return data;
+}
+
+function fillSelect(sel, items, value) {
+  sel.innerHTML = "";
+  for (const it of items) {
+    const o = document.createElement("option");
+    o.value = it.id; o.textContent = it.label; sel.appendChild(o);
+  }
+  if (value) sel.value = value;
+}
+
+async function init() {
+  opts = await api("/api/options");
+  fillSelect($("language"), opts.languages, "auto");
+  fillSelect($("tone"), opts.tones, "narration");
+  fillSelect($("voice"), opts.voices, "WanLung");
+  updateToneHint();
+  if (!opts.ffmpeg) $("formMsg").textContent = "找不到 ffmpeg，請先安裝 ffmpeg 再重新開程式。";
+  const last = localStorage.getItem("lastJobId");
+  if (last) {
+    try {
+      const job = await api(`/api/jobs/${last}`);
+      $("tone").value = job.params.tone; $("voice").value = job.params.voice; $("filename").value = job.params.filename;
+      updateToneHint();
+      startJob(job);
+    } catch (e) { localStorage.removeItem("lastJobId"); }
+  }
+}
+
+function updateToneHint() {
+  const t = opts.tones.find((x) => x.id === $("tone").value);
+  $("toneHint").textContent = t.id === "lecture" ? `語速 ${t.rate}，音高 ${t.pitch}，句與句之間停耐啲`
+                                                 : `語速 ${t.rate}，音高 ${t.pitch}`;
+}
+$("tone").addEventListener("change", updateToneHint);
+
+function setMode(m) {
+  mode = m;
+  $("tabAudio").classList.toggle("active", m === "audio");
+  $("tabText").classList.toggle("active", m === "text");
+  $("audioPane").classList.toggle("hidden", m !== "audio");
+  $("textPane").classList.toggle("hidden", m !== "text");
+  const autoOpt = [...$("language").options].find((o) => o.value === "auto");
+  if (m === "text") {
+    autoOpt.disabled = true;
+    if ($("language").value === "auto") {
+      if (!$("language").querySelector('option[value=""]')) {
+        const ph = new Option("請揀：普通話或英文", ""); ph.disabled = true;
+        $("language").prepend(ph);
+      }
+      $("language").value = "";
+    }
+    $("langHint").textContent = "文字模式要手動揀";
+  } else {
+    autoOpt.disabled = false;
+    const ph = $("language").querySelector('option[value=""]'); if (ph) ph.remove();
+    if (!$("language").value) $("language").value = "auto";
+    $("langHint").textContent = "語音可以自動判斷";
+  }
+  $("formMsg").textContent = "";
+}
+$("tabAudio").onclick = () => setMode("audio");
+$("tabText").onclick = () => setMode("text");
+
+// ------------------------------------------------------------ file upload
+const drop = $("drop");
+drop.onclick = () => $("fileInput").click();
+drop.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") $("fileInput").click(); };
+drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove("over"); if (e.dataTransfer.files[0]) uploadFile(e.dataTransfer.files[0]); };
+$("fileInput").onchange = (e) => { if (e.target.files[0]) uploadFile(e.target.files[0]); };
+
+function fmtBytes(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
+
+function uploadFile(file) {
+  const ext = file.name.split(".").pop().toLowerCase();
+  if (!["mp3", "wav", "m4a"].includes(ext)) {
+    $("fileInfo").innerHTML = `<span class="msg">唔支援呢種格式（.${ext}），請用 MP3、WAV 或 M4A。</span>`;
+    return;
+  }
+  upload = null; uploading = true;
+  $("fileInfo").textContent = `上載緊「${file.name}」… 0%`;
+  const xhr = new XMLHttpRequest();
+  xhr.open("POST", "/api/upload");
+  xhr.setRequestHeader("X-Filename", encodeURIComponent(file.name));
+  xhr.upload.onprogress = (e) => {
+    if (e.lengthComputable) $("fileInfo").textContent = `上載緊「${file.name}」… ${Math.round(e.loaded / e.total * 100)}%`;
+  };
+  xhr.onload = () => {
+    uploading = false;
+    let data = {}; try { data = JSON.parse(xhr.responseText); } catch (e) {}
+    if (xhr.status !== 200) { $("fileInfo").innerHTML = `<span class="msg">${data.error || "上載失敗"}</span>`; return; }
+    upload = data;
+    $("fileInfo").textContent = `已選擇：${file.name}（${fmtBytes(file.size)}）`;
+  };
+  xhr.onerror = () => { uploading = false; $("fileInfo").innerHTML = `<span class="msg">上載失敗，請再試。</span>`; };
+  xhr.send(file);
+}
+
+// ------------------------------------------------------------ start / retry
+function currentSettings() {
+  return { tone: $("tone").value, voice: $("voice").value, filename: $("filename").value.trim() || "粵語配音.mp3" };
+}
+
+$("startBtn").onclick = async () => {
+  $("formMsg").textContent = "";
+  const body = { mode, language: $("language").value, ...currentSettings() };
+  if (mode === "audio") {
+    if (uploading) return ($("formMsg").textContent = "檔案仲上載緊，請等等。");
+    if (!upload) return ($("formMsg").textContent = "請先揀一個音訊檔。");
+    body.upload_id = upload.upload_id; body.original_name = upload.name;
+  } else {
+    body.text = $("textInput").value.trim();
+    if (!body.text) return ($("formMsg").textContent = "請先貼上文字。");
+    if (!body.language || body.language === "auto") return ($("formMsg").textContent = "文字模式請揀原文語言：普通話或英文。");
+  }
+  try {
+    $("startBtn").disabled = true;
+    const job = await api("/api/jobs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (mode === "audio") {
+      upload = null;
+      $("fileInfo").textContent += "（已交付處理）";
+    }
+    startJob(job);
+  } catch (e) {
+    $("formMsg").textContent = e.message; $("startBtn").disabled = false;
+  }
+};
+
+async function retry(extra = {}) {
+  if (!jobId) return;
+  try {
+    const job = await api(`/api/jobs/${jobId}/retry`, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...currentSettings(), ...extra }) });
+    startJob(job, true);
+  } catch (e) { alert(e.message); }
+}
+$("retryBtn").onclick = () => retry();
+$("resynthBtn").onclick = () => retry();
+$("editResynthBtn").onclick = () => retry({ cantonese_text: $("cantoText").value });
+$("cantoText").addEventListener("input", () => { cantoDirty = true; $("editResynthBtn").disabled = false; });
+
+function startJob(job, keepTexts = false) {
+  jobId = job.id;
+  localStorage.setItem("lastJobId", job.id);
+  if (!keepTexts) { cantoDirty = false; lastResultVersion = null; $("resultCard").classList.add("hidden"); }
+  $("progressCard").classList.remove("hidden");
+  $("textsCard").classList.remove("hidden");
+  $("startBtn").disabled = true;
+  $("resynthBtn").disabled = true;
+  render(job);
+  clearInterval(pollTimer);
+  pollTimer = setInterval(poll, 1000);
+}
+
+async function poll() {
+  try { render(await api(`/api/jobs/${jobId}`)); }
+  catch (e) { $("detail").textContent = "暫時連唔到本機程式：" + e.message; }
+}
+
+// ------------------------------------------------------------ render
+const STATE_LABEL = { pending: "等候", running: "進行中", done: "完成", error: "失敗", skipped: "唔使" };
+
+function render(job) {
+  $("steps").innerHTML = job.steps.map((s) =>
+    `<div class="step ${s.state}">${s.label}<span class="st">${s.state === "running" ? '<span class="spinner"></span>' : ""}${STATE_LABEL[s.state]}</span></div>`).join("");
+  const active = job.status === "running" || job.status === "queued";
+  $("bar").firstElementChild.style.width = (job.progress * 100).toFixed(1) + "%";
+  $("bar").classList.toggle("active", active);
+  $("detail").innerHTML = (active ? '<span class="spinner"></span>' : "") + escapeHtml(job.detail || "");
+  $("pct").textContent = `${Math.round(job.progress * 100)}%　已用 ${fmtTime(job.elapsed)}`;
+  $("logs").textContent = job.logs.join("\n");
+
+  if (job.source_text && $("sourceText").value !== job.source_text) $("sourceText").value = job.source_text;
+  if (job.cantonese_text && !cantoDirty && $("cantoText").value !== job.cantonese_text) $("cantoText").value = job.cantonese_text;
+
+  $("errorBox").classList.toggle("hidden", job.status !== "error");
+  if (job.status === "error") {
+    $("errorText").textContent = job.error;
+    const kept = [];
+    for (const s of job.steps) if (s.state === "done") kept.push(s.label);
+    if (job.segments_done) kept.push(`已合成 ${job.segments_done}/${job.segments_total} 段配音`);
+    $("keptInfo").textContent = kept.length ? "已保留：" + kept.join("、") : "";
+  }
+
+  if (!active) {
+    clearInterval(pollTimer);
+    $("startBtn").disabled = false;
+    $("resynthBtn").disabled = false;
+    $("editResynthBtn").disabled = !job.cantonese_text;
+  }
+  if (job.status === "done" && job.result && job.result.version !== lastResultVersion) {
+    lastResultVersion = job.result.version;
+    cantoDirty = false;
+    const v = `?v=${job.result.version}`;
+    $("player").src = `/api/jobs/${job.id}/audio${v}`;
+    $("downloadLink").href = `/api/jobs/${job.id}/download${v}`;
+    $("downloadLink").setAttribute("download", job.result.filename);
+    $("downloadLink").textContent = `下載 ${job.result.filename}`;
+    const p = job.params;
+    const tone = opts.tones.find((t) => t.id === p.tone).label, voice = opts.voices.find((x) => x.id === p.voice).label;
+    $("resultMeta").textContent = `長度 ${fmtTime(job.result.duration)}　${fmtBytes(job.result.bytes)}　${tone}・${voice}`
+      + (job.backend ? `　改寫：${job.backend}` : "") + `\n已保存到：${job.folder}`;
+    $("resultCard").classList.remove("hidden");
+  }
+}
+
+function fmtTime(s) { s = Math.round(s || 0); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }
+function escapeHtml(s) { return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+document.querySelectorAll("[data-copy]").forEach((btn) => btn.onclick = async () => {
+  const text = $(btn.dataset.copy).value;
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) { $(btn.dataset.copy).select(); document.execCommand("copy"); }
+  const old = btn.textContent; btn.textContent = "已複製"; setTimeout(() => (btn.textContent = old), 1200);
+});
+
+init().catch((e) => ($("formMsg").textContent = "載入選項失敗：" + e.message));
+</script>
+</body>
+</html>
