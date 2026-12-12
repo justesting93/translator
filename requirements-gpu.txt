@@ -1,0 +1,5 @@
+# NVIDIA GPU 加速（CUDA 12）。冇 NVIDIA 顯示卡就唔使裝。
+# 裝完之後 app.py 會自動將 site-packages/nvidia/*/bin 加入 PATH 同 DLL 搜尋路徑。
+-r requirements.txt
+nvidia-cublas-cu12
+nvidia-cudnn-cu12==9.*
