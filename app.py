@@ -50,9 +50,17 @@ class Handler(BaseHTTPRequestHandler):
     server_version = "CantoneseDub/1.0"
 
     def log_message(self, fmt, *args):
-        if "/api/jobs/" in self.path and self.command == "GET" and "audio" not in self.path:
+        path = getattr(self, "path", "")
+        if "/api/jobs/" in path and getattr(self, "command", "") == "GET" and "audio" not in path:
             return  # progress polling is noisy
         sys.stderr.write("%s %s\n" % (self.address_string(), fmt % args))
+
+    def do_HEAD(self):
+        self._head_only = True
+        try:
+            self.do_GET()
+        finally:
+            self._head_only = False
 
     # ------------------------------------------------------------ helpers
     def _json(self, obj, status=200):
@@ -62,7 +70,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
-        self.wfile.write(body)
+        if not getattr(self, "_head_only", False):
+            self.wfile.write(body)
 
     def _error(self, msg, status=400):
         self._json({"error": msg}, status)
@@ -95,6 +104,8 @@ class Handler(BaseHTTPRequestHandler):
             quoted = urllib.parse.quote(download_name)
             self.send_header("Content-Disposition", f"attachment; filename=\"dub.mp3\"; filename*=UTF-8''{quoted}")
         self.end_headers()
+        if getattr(self, "_head_only", False):
+            return
         with open(path, "rb") as f:
             f.seek(start)
             remaining = end - start + 1
