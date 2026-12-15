@@ -79,13 +79,15 @@ python app.py
 
 | 環境變數 | 用途 |
 | --- | --- |
-| `WHISPER_COMPUTE_TYPE` | 覆寫 Whisper 運算精度。預設 GPU 用 `float16`、CPU 用 `float32`（大約要 6GB 記憶體）。記憶體唔夠可以試 `int8`，但有啲 CPU 用 `int8` 會聽寫出亂碼。 |
+| `WHISPER_COMPUTE_TYPE` | 覆寫 Whisper 運算精度。預設 GPU 用 `float16`、CPU 用 `int16`。 |
 
 命令列參數：`python app.py --port 8000 --no-browser`。
 
 ## 注意
 
 - 第一次聽寫會自動下載 large-v3 模型（約 3GB）。
-- 用 CPU 聽寫大約同音訊長度差唔多時間（4 核心 CPU 上，一分半鐘音訊大概要 4 分鐘）。
+- 用 CPU 聽寫需要大約 7GB 可用記憶體（`int16`）。記憶體不足時會自動釋放並改用 `int8`（約 6GB），但 `int8` 有時會喺普通話原文夾雜英文字，請留意原文稿。模型喺每次聽寫完就會釋放，唔會一直佔住記憶體。
+- 長音訊會每 10 分鐘左右喺停頓位分節聽寫，避免一次過計算成條音訊嘅頻譜而用盡記憶體。
+- 用 CPU 聽寫大約同音訊長度差唔多時間。
 - 音訊一律用 ffmpeg 解成 16kHz、單聲道、float32 先送入 Whisper，唔經 PyAV。
 - edge-tts 同 Google 翻譯都需要網絡；配音請求失敗會自動重試。
